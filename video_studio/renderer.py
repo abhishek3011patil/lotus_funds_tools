@@ -366,6 +366,14 @@ def sections_for(project, brand):
     output.append({'id':'ending','title':'Company ending','body':closing_text,'duration':brand.get('endingDuration',10),'silent':bool(separate) or not project['settings'].get('readDisclaimer',False)})
     return output
 
+
+def slide_duration(minimum, audio_duration=None, match_voice=True):
+    """Keep narrated slides close to their speech; preserve set timing otherwise."""
+    floor = max(2, float(minimum))
+    if audio_duration is None:
+        return floor
+    return max(2, audio_duration + .9) if match_voice else max(floor, audio_duration + .7)
+
 def run_process(command, job, timeout=1800):
     if job.get('cancel'): raise InterruptedError('Export cancelled.')
     log = Path(job['_work']) / 'ffmpeg.log'
@@ -439,12 +447,14 @@ def render_batch(project, selected, job):
                     browser.capture(project,brand,section,image_path)
                     visual_paths = [image_path]
                     motion = 'still'
-                duration=max(2,float(section.get('duration',5)))
+                duration=slide_duration(section.get('duration',5))
                 audio=None
+                audio_duration=None
                 text=spoken_text(section)
                 if settings.get('narration',True) and not section.get('silent') and text.strip():
                     audio,audio_duration=synthesize(text,settings,ROOT/'data'/'speech-cache')
-                    duration=max(duration,audio_duration+.7)
+                    duration=slide_duration(section.get('duration',5),audio_duration,
+                                            settings.get('syncVoiceToSlides',True))
                 segment=work/f'{brand["id"]}-{index:02d}.mp4'
                 command=[FFMPEG,'-y','-hide_banner','-loglevel','error']
                 for visual in visual_paths:
@@ -458,7 +468,7 @@ def render_batch(project, selected, job):
                     command += ['-vf',video_filter(section['id'],width,duration)]
                 command+=['-af','apad','-c:v','libx264','-preset','ultrafast','-crf','20','-pix_fmt','yuv420p','-r','30','-threads','0','-c:a','aac','-ar','44100','-ac','2','-b:a','128k',str(segment)]
                 run_process(command,job);segments.append(segment)
-                manifest.append({'section':section['id'],'title':section.get('title'),'start':round(offset,3),'duration':round(duration,3),'narration':text if audio else ''})
+                manifest.append({'section':section['id'],'title':section.get('title'),'start':round(offset,3),'duration':round(duration,3),'audioDuration':round(audio_duration,3) if audio_duration is not None else 0,'narration':text if audio else ''})
                 offset+=duration;done+=1;job['progress']=round(done/total*95)
             concat=work/(brand['id']+'-concat.txt')
             concat.write_text('\n'.join("file '"+s.name+"'" for s in segments),encoding='utf-8')

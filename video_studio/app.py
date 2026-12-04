@@ -129,7 +129,7 @@ def validate(project):
     if not isinstance(settings.get('voice',''),str): raise HTTPException(422,'Choose a voice from the voice list.')
     if settings.get('voice','').startswith('kokoro:') and settings['voice'].removeprefix('kokoro:') not in natural_speech.VOICE_NAMES:
         raise HTTPException(422,'Choose one of the listed AI voices.')
-    for key in ('narration','readDisclaimer'):
+    for key in ('narration','readDisclaimer','syncVoiceToSlides'):
         if key in settings and not isinstance(settings[key],bool): raise HTTPException(422,'Narration options must be true or false.')
     for key,default,low,high in [('speechRate',0,-5,5),('musicVolume',.12,0,.5)]:
         try: value=float(settings.get(key,default))

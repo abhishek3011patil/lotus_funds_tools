@@ -6,14 +6,14 @@ This guide is for the person preparing the daily edition or designing company ve
 
 1. Extract the complete ZIP to a permanent folder, such as Documents. Do not run the installer inside the ZIP.
 2. Open the extracted studio folder and double-click **Install.cmd**. Keep internet connected for this first setup. It installs a private runtime, rendering browser, video encoder, and AI voices; it may take several minutes. You do not need to install Python or buy a voice subscription.
-3. The studio opens in your browser. Later, use the **Tarkash Video Studio** desktop shortcut or **Launch.cmd**. Keep the extracted folder in place. If you move it, run **Install.cmd** again.
+3. The studio opens in its own desktop window. Later, use the **Tarkash Video Studio** desktop shortcut or **Launch.cmd**. Keep the extracted folder in place. If you move it, run **Install.cmd** again.
 4. When finished, double-click **Stop.cmd**. Wait for an export to finish before stopping the studio.
 
 ## 2. Edit the daily content
 
 Open **Daily content**. Set the **Edition name** and **Publishing date**. Expand **Opening introduction** to change the sentence shown on the opening page. Use its **Preview opening** button to inspect it.
 
-Use the slide tabs to edit the analysis, market trends, NIFTY/Sensex/Bank Nifty table, and two stock news pages. Change each **Slide headline** and **Slide content** as needed. The emoji button inserts an emoji at the cursor. On the market table page, edit the cells or use **Add a row** and the row delete buttons. **Include slide** lets you leave a slide out of the next export. **Minimum duration** sets a floor; the studio lengthens a slide automatically when narration needs more time.
+Use the slide tabs to edit the analysis, market trends, NIFTY/Sensex/Bank Nifty table, and two stock news pages. Change each **Slide headline** and **Slide content** as needed. The emoji button inserts an emoji at the cursor. On the market table page, edit the cells or use **Add a row** and the row delete buttons. **Include slide** lets you leave a slide out of the next export. **Minimum duration** sets the slide length when narration is off or **Match slides to voice** is off. With voice matching on, narrated slides end shortly after their speech finishes.
 
 The same shared content is used for each selected company. **Lotus Insights** can keep its separate script; choose it from **Content script**, or turn on **Use shared daily content** under that company in **Brands & endings**.
 
@@ -25,7 +25,7 @@ To make a list, select the paragraphs in **Slide content** and click **• List*
 
 For individual words, select them and click **B** (bold), *I* (italic), or **U** (underline), or choose a text color or size. Click B, I, or U again to remove it. **Reset color** and **Default size** restore the slide design for selected words. Ctrl+B, Ctrl+I and Ctrl+U also work while editing Slide content. The video preview shows the finished styling; the text box keeps plain text so the voice reads the words normally.
 
-Edits save automatically on this computer. Check the **Saved locally** indicator before closing the browser.
+Edits save automatically on this computer. Check the **Saved locally** indicator before closing the window.
 
 ## 3. Make the speaker pause naturally
 
@@ -51,7 +51,7 @@ The preview panel can switch both **company** and **slide**. It shows a frame fr
 
 ## 5. Export videos
 
-Open **Export studio**. Tick the companies you want; use **Select all** only when you want the full batch. Choose **HD 720 × 1280** or **Full HD 1080 × 1920** as needed. Turn **Voice narration** on or off. If on, choose a narrator and speaking pace. **Read closing page aloud** is optional.
+Open **Export studio**. Tick the companies you want; use **Select all** only when you want the full batch. Choose **HD 720 × 1280** or **Full HD 1080 × 1920** as needed. Turn **Voice narration** on or off. If on, choose a narrator and speaking pace. Keep **Match slides to voice** on to remove long silent gaps after speech; turn it off to honor the set minimum duration. **Read closing page aloud** is optional.
 
 You can upload an MP3 or WAV background track that you have permission to use, adjust **Music volume**, or remove it. Keep the narration easy to hear.
 

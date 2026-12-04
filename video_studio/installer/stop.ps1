@@ -7,10 +7,26 @@ $ErrorActionPreference = 'Stop'
 $rootPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $runtimePath = Join-Path $rootPath '.runtime'
 $serverPath = Join-Path $runtimePath 'server.json'
+$windowPath = Join-Path $runtimePath 'window.json'
 $expectedPython = Join-Path $runtimePath 'python\python.exe'
 $expectedScript = '"' + (Join-Path $rootPath 'launch.py') + '"'
 
 try {
+    if (Test-Path -LiteralPath $windowPath) {
+        $window = Get-Content -LiteralPath $windowPath -Raw | ConvertFrom-Json
+        $windowProcess = Get-Process -Id ([int]$window.pid) -ErrorAction SilentlyContinue
+        if ($null -ne $windowProcess) {
+            $windowDetails = Get-CimInstance Win32_Process -Filter ("ProcessId=" + [int]$window.pid)
+            $expectedWindow = Join-Path $runtimePath 'python\pythonw.exe'
+            $expectedDesktop = '"' + (Join-Path $rootPath 'desktop.py') + '"'
+            if ($windowProcess.StartTime.ToUniversalTime().Ticks -eq [long]$window.started -and
+                $windowDetails.ExecutablePath -eq $expectedWindow -and
+                $windowDetails.CommandLine.Contains($expectedDesktop)) {
+                Stop-Process -Id $windowProcess.Id -ErrorAction Stop
+            }
+        }
+        Remove-Item -LiteralPath $windowPath -Force
+    }
     if (-not (Test-Path -LiteralPath $serverPath)) {
         Write-Host 'No installed Video Studio process is recorded. It may already be closed.'
         exit 0

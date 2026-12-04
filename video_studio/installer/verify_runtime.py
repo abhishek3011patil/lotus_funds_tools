@@ -45,7 +45,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--require-voices', action='store_true', help='Fail if local neural speech models or synthesis are unavailable.')
     args = parser.parse_args()
-    for name in ("fastapi", "uvicorn", "multipart", "PIL", "playwright"):
+    for name in ("fastapi", "uvicorn", "multipart", "PIL", "playwright", "webview"):
         importlib.import_module(name)
     result = subprocess.run(
         [imageio_ffmpeg.get_ffmpeg_exe(), "-version"],

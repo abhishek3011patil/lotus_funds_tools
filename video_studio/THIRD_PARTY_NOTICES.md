@@ -4,6 +4,8 @@ Tarkash Video Studio uses the following third-party software and model data for 
 
 The ending slide uses the [Bootstrap Icons Twitter bird SVG](https://github.com/twbs/icons/blob/main/icons/twitter.svg), licensed under MIT. Its copyright and license text are included at [installer/licenses/bootstrap-icons-MIT.txt](installer/licenses/bootstrap-icons-MIT.txt).
 
+The desktop window uses [pywebview 6.2.1](https://github.com/r0x0r/pywebview) (BSD 3-Clause), installed during setup. The installation ZIP includes a small wheel for its `proxy_tools 0.1.0` dependency; its upstream [BSD license](https://github.com/jtushman/proxy_tools/blob/master/LICENSE.txt) is included at [installer/licenses/proxy_tools-BSD.txt](installer/licenses/proxy_tools-BSD.txt). The Windows window uses Microsoft Edge WebView2 when available.
+
 | Component | Installed version | Upstream / source | License text included here |
 | --- | --- | --- | --- |
 | Kokoro-82M model and voice embeddings | v1.0, full-precision ONNX export | [Original model and license metadata](https://huggingface.co/hexgrad/Kokoro-82M), [ONNX export release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) | Apache License 2.0: [full text](installer/licenses/kokoro-model-Apache-2.0.txt) |

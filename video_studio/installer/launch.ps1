@@ -7,6 +7,7 @@ $ErrorActionPreference = 'Stop'
 $rootPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $runtimePath = Join-Path $rootPath '.runtime'
 $pythonExe = Join-Path $runtimePath 'python\python.exe'
+$pythonwExe = Join-Path $runtimePath 'python\pythonw.exe'
 $readyPath = Join-Path $runtimePath 'ready.json'
 $logPath = Join-Path $rootPath 'logs'
 
@@ -36,15 +37,36 @@ try {
     $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $runtimePath 'browsers'
     $env:PYTHONNOUSERSITE = '1'
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $errorLog = Join-Path $logPath "launch-$stamp-error.log"
-    $process = Start-Process -FilePath $pythonExe -ArgumentList ('"' + (Join-Path $rootPath 'launch.py') + '"') -WorkingDirectory $rootPath -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $logPath "launch-$stamp.log") -RedirectStandardError $errorLog
-    Start-Sleep -Seconds 2
-    if ($process.HasExited -and $process.ExitCode -ne 0) {
-        throw "The application stopped during startup. Details: $errorLog"
+    $serverHealthy = $false
+    try {
+        $health = Invoke-RestMethod -Uri 'http://127.0.0.1:8765/api/health' -TimeoutSec 2
+        $serverHealthy = $health.app -eq 'tarkash-video-studio'
+    } catch { }
+    if (-not $serverHealthy) {
+        $errorLog = Join-Path $logPath "launch-$stamp-error.log"
+        $process = Start-Process -FilePath $pythonExe -ArgumentList ('"' + (Join-Path $rootPath 'launch.py') + '" --server-only') -WorkingDirectory $rootPath -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $logPath "launch-$stamp.log") -RedirectStandardError $errorLog
+        for ($attempt = 0; $attempt -lt 40; $attempt++) {
+            Start-Sleep -Milliseconds 250
+            try {
+                $health = Invoke-RestMethod -Uri 'http://127.0.0.1:8765/api/health' -TimeoutSec 2
+                if ($health.app -eq 'tarkash-video-studio') { $serverHealthy = $true; break }
+            } catch { }
+            if ($process.HasExited) { break }
+        }
+        if (-not $serverHealthy) { throw "The application stopped during startup. Details: $errorLog" }
+        if (-not $process.HasExited) {
+            @{ pid = $process.Id; started = $process.StartTime.ToUniversalTime().Ticks } |
+                ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimePath 'server.json') -Encoding UTF8
+        }
     }
-    if (-not $process.HasExited) {
-        @{ pid = $process.Id; started = $process.StartTime.ToUniversalTime().Ticks } |
-            ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimePath 'server.json') -Encoding UTF8
+    if (-not (Test-Path -LiteralPath $pythonwExe)) { throw 'Desktop window runtime is missing. Run Install.cmd again.' }
+    $windowErrorLog = Join-Path $logPath "desktop-$stamp-error.log"
+    $window = Start-Process -FilePath $pythonwExe -ArgumentList ('"' + (Join-Path $rootPath 'desktop.py') + '"') -WorkingDirectory $rootPath -PassThru -RedirectStandardError $windowErrorLog
+    Start-Sleep -Seconds 2
+    if ($window.HasExited -and $window.ExitCode -ne 0) { throw "The desktop window could not open. Details: $windowErrorLog" }
+    if (-not $window.HasExited) {
+        @{ pid = $window.Id; started = $window.StartTime.ToUniversalTime().Ticks } |
+            ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimePath 'window.json') -Encoding UTF8
     }
 } catch {
     $message = $_.Exception.Message

@@ -124,7 +124,7 @@ try {
             Invoke-Download -Uri 'https://bootstrap.pypa.io/get-pip.py' -Destination $getPipPath
             Invoke-Python -Arguments @($getPipPath, '--disable-pip-version-check', '--no-warn-script-location', 'pip==26.2.2')
         }
-        Invoke-Python -Arguments @('-m', 'pip', '--isolated', 'install', '--disable-pip-version-check', '--no-warn-script-location', '--only-binary=:all:', '-r', $requirementsPath)
+        Invoke-Python -Arguments @('-m', 'pip', '--isolated', 'install', '--disable-pip-version-check', '--no-warn-script-location', '--only-binary=:all:', '--find-links', (Join-Path $PSScriptRoot 'wheels'), '-r', $requirementsPath)
         Invoke-Python -Arguments @('-m', 'pip', 'check')
         Write-Host '[3/5] Installing the private video rendering browser...'
         Invoke-Python -Arguments @('-m', 'playwright', 'install', 'chromium')
@@ -148,6 +148,8 @@ try {
             $shortcut.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $PSScriptRoot 'launch.ps1') + '"'
             $shortcut.WorkingDirectory = $rootPath
             $shortcut.Description = 'Create branded market videos locally'
+            $iconPath = Join-Path $rootPath 'assets\tarkash-studio.ico'
+            if (Test-Path -LiteralPath $iconPath) { $shortcut.IconLocation = $iconPath }
             $shortcut.WindowStyle = 7
             $shortcut.Save()
             Write-Host 'Desktop shortcut created.'

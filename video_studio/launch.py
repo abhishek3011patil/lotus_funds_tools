@@ -1,4 +1,5 @@
 """Start a loopback-only local studio, reusing an existing instance."""
+import argparse
 import json
 import os
 import sys
@@ -29,9 +30,14 @@ def show_when_ready():
         time.sleep(.5)
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--server-only', action='store_true')
+    args = parser.parse_args()
     if is_running():
-        webbrowser.open(URL)
+        if not args.server_only:
+            webbrowser.open(URL)
     else:
-        threading.Thread(target=show_when_ready, daemon=True).start()
+        if not args.server_only:
+            threading.Thread(target=show_when_ready, daemon=True).start()
         import uvicorn
         uvicorn.run('app:app', host='127.0.0.1', port=8765, log_level='info')
