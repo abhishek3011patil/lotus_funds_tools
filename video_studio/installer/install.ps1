@@ -50,7 +50,7 @@ try {
     if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') {
         throw 'This package is for Intel/AMD 64-bit Windows. ARM Windows is not currently supported.'
     }
-    foreach ($requiredFile in @('app.py', 'launch.py', 'requirements.txt', 'scripts\setup_voices.py')) {
+    foreach ($requiredFile in @('app.py', 'launch.py', 'requirements.txt', 'scripts\setup_voices.py', 'scripts\setup_indic_voice.py')) {
         if (-not (Test-Path -LiteralPath (Join-Path $rootPath $requiredFile) -PathType Leaf)) {
             throw "The application folder is incomplete: $requiredFile is missing. Extract the entire ZIP before running setup."
         }
@@ -68,7 +68,7 @@ try {
     Write-Host "Application folder: $rootPath"
     Write-Host 'First setup needs internet and may take a few minutes.'
     Write-Host 'Python, video tools, the rendering browser and local voice models stay inside this folder.'
-    Write-Host 'The high-quality local voice pack is approximately 337 MiB. Narration text is never uploaded.'
+    Write-Host 'The local voice packs are approximately 427 MiB. Narration text is never uploaded.'
     Write-Host ''
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $runtimePath 'browsers'
@@ -79,7 +79,7 @@ try {
     if ((Test-Path -LiteralPath $readyPath) -and (Test-Path -LiteralPath $pythonExe)) {
         try {
             $ready = Get-Content -LiteralPath $readyPath -Raw | ConvertFrom-Json
-            $alreadyReady = ($ready.python -eq $pythonVersion -and $ready.requirements -eq $requirementsHash)
+            $alreadyReady = ($ready.python -eq $pythonVersion -and $ready.requirements -eq $requirementsHash -and $ready.voices -eq 'kokoro-v1.0-indic-tiny-bc79a977')
         } catch { $alreadyReady = $false }
     }
     if ($alreadyReady) {
@@ -135,9 +135,10 @@ try {
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimePath 'core-ready.json') -Encoding UTF8
     Write-Host '[4/5] Preparing the private high-quality voice pack...'
     Invoke-Python -Arguments @((Join-Path $rootPath 'scripts\setup_voices.py'))
+    Invoke-Python -Arguments @((Join-Path $rootPath 'scripts\setup_indic_voice.py'))
     Write-Host '[5/5] Checking video rendering and local speech generation...'
     Invoke-Python -Arguments @((Join-Path $PSScriptRoot 'verify_runtime.py'), '--require-voices')
-    @{ python = $pythonVersion; requirements = $requirementsHash; voices = 'kokoro-v1.0-full'; installed = [DateTime]::UtcNow.ToString('o') } |
+    @{ python = $pythonVersion; requirements = $requirementsHash; voices = 'kokoro-v1.0-indic-tiny-bc79a977'; installed = [DateTime]::UtcNow.ToString('o') } |
         ConvertTo-Json | Set-Content -LiteralPath $readyPath -Encoding UTF8
     if (-not $NoShortcut) {
         try {

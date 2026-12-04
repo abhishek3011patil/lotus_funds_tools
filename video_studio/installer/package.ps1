@@ -12,7 +12,7 @@ $appPath = Join-Path $stagePath 'Tarkash Video Studio'
 $zipPath = Join-Path $distPath 'Tarkash-Video-Studio.zip'
 
 try {
-    foreach ($required in @('app.py', 'launch.py', 'desktop.py', 'requirements.txt', 'Install.cmd', 'Launch.cmd', 'README.md', 'HOW-TO-USE.md', 'THIRD_PARTY_NOTICES.md', 'scripts\setup_voices.py', 'data\default-project.json', 'installer\wheels\proxy_tools-0.1.0-py3-none-any.whl')) {
+    foreach ($required in @('app.py', 'launch.py', 'desktop.py', 'requirements.txt', 'Install.cmd', 'Launch.cmd', 'README.md', 'HOW-TO-USE.md', 'THIRD_PARTY_NOTICES.md', 'scripts\setup_voices.py', 'scripts\setup_indic_voice.py', 'data\default-project.json', 'installer\wheels\proxy_tools-0.1.0-py3-none-any.whl')) {
         if (-not (Test-Path -LiteralPath (Join-Path $rootPath $required))) { throw "Cannot package: $required is missing." }
     }
     New-Item -ItemType Directory -Path $appPath | Out-Null
@@ -23,7 +23,7 @@ try {
     }
     $scriptsPath = Join-Path $appPath 'scripts'
     New-Item -ItemType Directory -Path $scriptsPath | Out-Null
-    foreach ($script in @('speech.ps1', 'setup_voices.py')) {
+    foreach ($script in @('speech.ps1', 'setup_voices.py', 'setup_indic_voice.py')) {
         Copy-Item -LiteralPath (Join-Path $rootPath ('scripts\' + $script)) -Destination $scriptsPath
     }
     $sourceAssets = Join-Path $rootPath 'assets'

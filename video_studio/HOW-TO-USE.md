@@ -37,7 +37,7 @@ To control the spoken wording yourself, enter a **Voice script** on that slide. 
 
 > Nifty remains under pressure. Protect capital and wait for confirmation.
 
-Choose **Voice for all companies** and press **Listen to voice** to compare a short fixed sample. That button reads a sample phrase, not your whole slide. In **Export studio**, the selected narrator is used for every company in the batch. Set **Speaking pace** to **-1** or **-2** if the narrator still sounds rushed. Natural voices include the Indian female choices Alpha, Ananya, Divya, and Priya, as well as US and British voices. They work offline after first setup. Always listen to the exported video to check names, numbers, and timing.
+Choose **Voice for all companies** and press **Listen to voice** to compare a short fixed sample. That button reads a sample phrase, not your whole slide. In **Export studio**, the selected narrator is used for every company in the batch. Set **Speaking pace** to **-1** or **-2** if the narrator still sounds rushed. The Indian English group includes a native female and male model. Other natural voices include Alpha, Ananya, Divya, and Priya, plus US and British choices. They work offline after first setup. Always listen to the exported video to check names, numbers, and timing.
 
 Voice and punctuation changes apply to **new exports**. Existing MP4 files do not change; generate the video again.
 

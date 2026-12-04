@@ -45,7 +45,7 @@ const activeSections = () => state.project.sections.filter(section => section.en
 const brandInitials = brand => (brand.name || 'Brand').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
 const prettyDate = value => { try { return new Intl.DateTimeFormat('en-IN', {day:'numeric',month:'short',year:'numeric'}).format(new Date(`${value}T12:00:00`)); } catch { return value || ''; } };
 const runtimeReady = value => value === true || (value && typeof value === 'object' && value.available !== false) || (typeof value === 'string' && value.length > 0);
-const engineForVoice = voice => String(voice || '').startsWith('kokoro:') ? 'kokoro' : 'windows';
+const engineForVoice = voice => String(voice || '').startsWith('indic-tiny:') ? 'indic-tiny' : (String(voice || '').startsWith('kokoro:') ? 'kokoro' : 'windows');
 
 async function api(path, options = {}) {
   const headers = {...(options.body instanceof FormData ? {} : {'Content-Type':'application/json'}), ...(options.headers || {})};
@@ -203,6 +203,7 @@ function voiceOptions() {
     ? {value:voice,label:voice,engine:engineForVoice(voice),available:true}
     : {value:voice.id,label:voice.name || voice.id,engine:voice.engine || engineForVoice(voice.id),available:voice.available !== false});
   options.forEach(option => { if(option.engine==='kokoro' && state.status.naturalVoices?.available===false)option.available=false; });
+  options.forEach(option => { if(option.engine==='indic-tiny' && state.status.indicVoices?.available===false)option.available=false; });
   if(!options.some(option=>option.value===''))options.unshift({value:'',label:'Default Windows voice',engine:'windows',available:options.some(option=>option.engine==='windows'&&option.available) || !state.status.voices});
   const selected = state.project.settings.voice;
   if (selected && !options.some(option => option.value === selected)) options.push({value:selected,label:selected,engine:engineForVoice(selected),available:false});
@@ -211,7 +212,7 @@ function voiceOptions() {
 
 function voiceOptionsHTML() {
   const options=voiceOptions(),selected=String(state.project.settings.voice || '');
-  return [['kokoro','Natural voices · offline'],['windows','Windows voices']].map(([engine,label])=>{
+  return [['indic-tiny','Indian English voices · offline'],['kokoro','Other natural voices · offline'],['windows','Windows voices']].map(([engine,label])=>{
     const group=options.filter(option=>option.engine===engine);
     if(!group.length)return '';
     return `<optgroup label="${label}">${group.map(option=>`<option value="${esc(option.value)}" ${selected===String(option.value)?'selected':''} ${option.available?'':'disabled'}>${esc(option.label)}${option.available?'':' · not installed'}</option>`).join('')}</optgroup>`;

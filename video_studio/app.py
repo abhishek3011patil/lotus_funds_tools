@@ -23,6 +23,7 @@ from brand_palette import extract_palette
 from renderer import ROOT, FFMPEG, SlideBrowser, render_batch, sections_for, local_asset, utf16_length
 from speech import voices, voice_catalog, voice_engine, require_voice, synthesize, PREVIEW_TEXT
 import natural_speech
+import indic_speech
 
 for folder in ['data','assets/uploads','outputs','previews','web']:
     (ROOT/folder).mkdir(parents=True,exist_ok=True)
@@ -129,6 +130,8 @@ def validate(project):
     if not isinstance(settings.get('voice',''),str): raise HTTPException(422,'Choose a voice from the voice list.')
     if settings.get('voice','').startswith('kokoro:') and settings['voice'].removeprefix('kokoro:') not in natural_speech.VOICE_NAMES:
         raise HTTPException(422,'Choose one of the listed AI voices.')
+    if settings.get('voice','').startswith('indic-tiny:') and settings['voice'].removeprefix('indic-tiny:') not in indic_speech.VOICE_NAMES:
+        raise HTTPException(422,'Choose a listed Indian English voice.')
     for key in ('narration','readDisclaimer','syncVoiceToSlides'):
         if key in settings and not isinstance(settings[key],bool): raise HTTPException(422,'Narration options must be true or false.')
     for key,default,low,high in [('speechRate',0,-5,5),('musicVolume',.12,0,.5)]:
@@ -137,7 +140,7 @@ def validate(project):
         if not math.isfinite(value) or not low<=value<=high: raise HTTPException(422,f'{key} must be between {low} and {high}.')
     if not isinstance(settings.get('music',''),str): raise HTTPException(422,'Background music must be an uploaded audio path.')
     if settings.get('quality') not in ('720p','1080p'): raise HTTPException(422,'Quality must be 720p or 1080p.')
-    if settings.get('voiceEngine','windows') not in ('windows','kokoro'): raise HTTPException(422,'Choose a supported voice option.')
+    if settings.get('voiceEngine','windows') not in ('windows','kokoro','indic-tiny'): raise HTTPException(422,'Choose a supported voice option.')
     settings['voiceEngine']=voice_engine(settings.get('voice',''))
     if len(json.dumps(project))>1_500_000: raise HTTPException(422,'Project exceeds size limit.')
     return copy.deepcopy(project)
@@ -184,7 +187,7 @@ def status():
     folder=ROOT/'videoes'
     excluded=[str(p.relative_to(folder)) for p in folder.rglob('*.mp4') if p.parent!=folder] if folder.exists() else project.get('excluded',[])
     browser=any((ROOT/'.runtime/browsers').glob('chromium*/chrome-win*/chrome.exe')) or any(p.exists() for p in [Path(os.environ.get('LOCALAPPDATA',''))/'Google/Chrome/Application/chrome.exe',Path('C:/Program Files/Google/Chrome/Application/chrome.exe')])
-    return {'ffmpeg':Path(FFMPEG).is_file(),'browser':browser,'voices':voice_catalog(system_voices()),'naturalVoices':natural_speech.status(),'excluded':excluded,'sourceCount':len(project['brands']),'platform':'Windows','voiceEngine':'local'}
+    return {'ffmpeg':Path(FFMPEG).is_file(),'browser':browser,'voices':voice_catalog(system_voices()),'naturalVoices':natural_speech.status(),'indicVoices':indic_speech.status(),'excluded':excluded,'sourceCount':len(project['brands']),'platform':'Windows','voiceEngine':'local'}
 
 
 @app.post('/api/voice-preview')

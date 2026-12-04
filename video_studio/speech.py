@@ -9,6 +9,7 @@ import uuid
 import wave
 from pathlib import Path
 import natural_speech
+import indic_speech
 
 ROOT = Path(__file__).resolve().parent
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
@@ -35,15 +36,20 @@ def voices():
 
 def voice_catalog(windows_voices=None):
     installed = voices() if windows_voices is None else windows_voices
-    return natural_speech.catalog() + [dict(v, engine='windows', available=True) for v in installed]
+    return indic_speech.catalog() + natural_speech.catalog() + [dict(v, engine='windows', available=True) for v in installed]
 
 
 def voice_engine(voice):
-    return 'kokoro' if voice.startswith('kokoro:') else 'windows'
+    return 'indic-tiny' if voice.startswith('indic-tiny:') else ('kokoro' if voice.startswith('kokoro:') else 'windows')
 
 
 def require_voice(voice, windows_voices=None):
-    if voice_engine(voice) == 'kokoro':
+    if voice_engine(voice) == 'indic-tiny':
+        if voice.removeprefix('indic-tiny:') not in indic_speech.VOICE_NAMES:
+            raise ValueError('Choose a listed Indian English voice.')
+        if not indic_speech.status()['available']:
+            raise ValueError(indic_speech.status()['message'])
+    elif voice_engine(voice) == 'kokoro':
         if voice.removeprefix('kokoro:') not in natural_speech.VOICE_NAMES:
             raise ValueError('Choose one of the listed AI voices.')
         if not natural_speech.status()['available']:
@@ -88,7 +94,7 @@ def synthesize(text, settings, cache):
     voice = settings.get('voice', '')
     rate = max(-5, min(5, int(settings.get('speechRate', 0))))
     engine = voice_engine(voice)
-    version = natural_speech.CACHE_VERSION if engine == 'kokoro' else 'windows-v1'
+    version = indic_speech.CACHE_VERSION if engine == 'indic-tiny' else (natural_speech.CACHE_VERSION if engine == 'kokoro' else 'windows-v1')
     key = hashlib.sha256(json.dumps([version, text, voice, rate], ensure_ascii=False).encode()).hexdigest()
     out = cache / (key + '.wav')
     with _synthesis_lock:
@@ -96,7 +102,9 @@ def synthesize(text, settings, cache):
             temporary = cache / (key + '.' + uuid.uuid4().hex + '.tmp.wav')
             request = None
             try:
-                if engine == 'kokoro':
+                if engine == 'indic-tiny':
+                    indic_speech.create_wav(text, voice, rate, temporary)
+                elif engine == 'kokoro':
                     natural_speech.create_wav(text, voice, rate, temporary)
                 else:
                     request = temporary.with_suffix('.json')

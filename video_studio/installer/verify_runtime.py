@@ -39,6 +39,16 @@ def verify_voices():
     if sample_rate != 24000 or len(samples) < sample_rate // 2 or not np.isfinite(samples).all() or np.max(np.abs(samples)) < 0.001:
         raise RuntimeError('Local speech generation did not produce valid audible samples.')
     print(f'Kokoro local speech verified: {len(samples) / sample_rate:.2f}s audio in {time.perf_counter() - started:.2f}s; {len(kokoro.get_voices())} voices.')
+    import indic_speech
+    if not indic_speech.status()['available']:
+        raise RuntimeError(indic_speech.status()['message'])
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as directory:
+        destination = Path(directory) / 'indian-voice.wav'
+        indic_speech.create_wav('Good morning. Your market briefing is ready.', 'indic-tiny:female', 0, destination)
+        if destination.stat().st_size < 1000:
+            raise RuntimeError('Indian English voice did not produce audible speech.')
+    print('Indian English female ONNX speech verified.')
 
 
 def main():

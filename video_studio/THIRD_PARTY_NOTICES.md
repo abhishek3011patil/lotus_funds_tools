@@ -1,6 +1,6 @@
 # Third-party notices for local neural narration
 
-Tarkash Video Studio uses the following third-party software and model data for local Kokoro narration. The large base model and dependency wheels are downloaded during installation. The installation ZIP contains this notice, the full license texts listed below, the downloader, and three small Indian English persona voicepacks.
+Tarkash Video Studio uses the following third-party software and model data for local narration. The large models and dependency wheels are downloaded during installation. The installation ZIP contains this notice, license texts, downloaders, and three small Indian English persona voicepacks.
 
 The ending slide uses the [Bootstrap Icons Twitter bird SVG](https://github.com/twbs/icons/blob/main/icons/twitter.svg), licensed under MIT. Its copyright and license text are included at [installer/licenses/bootstrap-icons-MIT.txt](installer/licenses/bootstrap-icons-MIT.txt).
 
@@ -10,6 +10,7 @@ The desktop window uses [pywebview 6.2.1](https://github.com/r0x0r/pywebview) (B
 | --- | --- | --- | --- |
 | Kokoro-82M model and voice embeddings | v1.0, full-precision ONNX export | [Original model and license metadata](https://huggingface.co/hexgrad/Kokoro-82M), [ONNX export release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) | Apache License 2.0: [full text](installer/licenses/kokoro-model-Apache-2.0.txt) |
 | Goonj Indian English persona voicepacks (Ananya, Divya, Priya) | Three voicepacks from `BH-Builds/goonj-1-82M`, stored as NumPy arrays without executable pickle data | [Model card and license metadata](https://huggingface.co/BH-Builds/goonj-1-82M) | Apache License 2.0: [full text](installer/licenses/kokoro-model-Apache-2.0.txt) |
+| Indic Tiny TTS Indian English female and male ONNX models | Pinned commit `bc79a9779ec01a1679e9245cf59296a4630dfcdd` | [Model card and license](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english) | Acoustic weights CC BY 4.0; vocoder and most runtime code MIT; bundled romanised tables CC BY-SA 4.0. Original `LICENSE.md` is downloaded into `.runtime/voices/indic-tiny-english`. Attribution: Sulabh Katiyar, Indic Tiny TTS; LIMMITS corpus, IISc Bengaluru. |
 | kokoro-onnx Python wrapper | 0.6.1 | [Project source](https://github.com/thewh1teagle/kokoro-onnx), [published package](https://pypi.org/project/kokoro-onnx/0.6.1/) | MIT: [full text and copyright](installer/licenses/kokoro-onnx-MIT.txt) |
 | espeakng-loader Python wrapper | 0.2.4 | [Project source](https://github.com/thewh1teagle/espeakng-loader), [published package](https://pypi.org/project/espeakng-loader/0.2.4/) | MIT for the loader: [full text and copyright](installer/licenses/espeakng-loader-MIT.txt) |
 | eSpeak NG library and language data, included by espeakng-loader | 1.52.0 | [Versioned upstream source](https://github.com/espeak-ng/espeak-ng/tree/1.52.0), [source archive](https://github.com/espeak-ng/espeak-ng/archive/refs/tags/1.52.0.tar.gz) | GNU GPL version 3 or later: [full text](installer/licenses/espeak-ng-GPL-3.0.txt) |
