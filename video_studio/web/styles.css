@@ -15,6 +15,7 @@
 .paragraph-style-toolbar select[data-paragraph-style]{width:205px}
 .brand-header-toggles,.closing-preview-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand-header-toggles .toggle-label{white-space:nowrap}
+.disclaimer-config{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 20px;padding:17px 18px;border:1px solid #d8e3dd;border-radius:11px;background:#f2f7f4}.disclaimer-config h3{font-size:13px;margin-bottom:5px}.disclaimer-config p{font-size:11px;color:#64766b}.disclaimer-choice{display:flex;align-items:flex-end;flex-direction:column;gap:7px}.disclaimer-choice .toggle-label{font-size:11px;font-weight:700;white-space:nowrap}.disclaimer-choice-state{font-size:10px;color:#26755b}@media(max-width:760px){.disclaimer-config{align-items:flex-start;flex-direction:column}.disclaimer-choice{align-items:flex-start}.disclaimer-choice .toggle-label{white-space:normal}}
 @media(max-width:760px){.brand-header-toggles{justify-content:flex-end}.brand-header-toggles .toggle-label{font-size:9px}}
 .list-style-tools{display:flex;gap:3px}
 .list-style-tools button{height:30px;padding:0 9px;border:1px solid #dfe5df;background:white;border-radius:5px;color:#465a60;font-size:10px;font-weight:700;white-space:nowrap}

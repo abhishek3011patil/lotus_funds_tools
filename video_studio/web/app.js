@@ -298,7 +298,7 @@ function brandEditor() {
     <div class="brand-toolbar"><div><h2>Your companies</h2><p>${state.project.brands.length} saved</p></div><button class="btn btn-primary btn-small" data-action="add-brand">${icon('plus')}Add brand</button></div>
     <div class="brand-list" aria-label="Brand library">${state.project.brands.map(item => `<button class="brand-card ${item.id === brand.id ? 'active' : ''}" data-brand="${esc(item.id)}" aria-pressed="${item.id === brand.id}">${brandLogo(item)}<span><strong>${esc(item.name)}</strong><small>${item.enabled === false ? 'Excluded from default batch' : 'Brand variation'}</small></span></button>`).join('')}</div>
     <section class="panel">
-      <div class="panel-header"><div><h2>${esc(brand.name)}</h2><p class="subtitle">A consistent identity, from first frame to last</p></div><div class="brand-header-toggles">${toggle(`${prefix}.includeDisclaimerPage`,!!brand.includeDisclaimerPage,'Also add full page','data-rebuild="true" title="Add a separate full-screen disclaimer before this company’s ending"')}${toggle(`${prefix}.enabled`,brand.enabled !== false,'Default batch','data-rebuild="true"')}</div></div>
+      <div class="panel-header"><div><h2>${esc(brand.name)}</h2><p class="subtitle">A consistent identity, from first frame to last</p></div><div class="brand-header-toggles">${toggle(`${prefix}.enabled`,brand.enabled !== false,'Default batch','data-rebuild="true"')}</div></div>
       <div class="panel-body">
         <div class="logo-upload-row"><div class="logo-preview">${safeUrl(brand.logo) ? `<img src="${safeUrl(brand.logo)}" alt="${esc(brand.name)} logo">` : icon('image')}</div><div><label class="btn btn-secondary btn-small upload-label" for="logo-file">${icon('upload')}Replace logo</label><input type="file" id="logo-file" class="file-input" accept="image/png,image/jpeg,image/webp">${brand.logo?`<button class="btn btn-ghost btn-small" data-action="logo-colors">Use logo colors</button>`:''}<p>PNG, JPG or WebP. Logo colors are selected automatically; white and black are ignored. You can adjust them below.</p></div></div>
         ${field('Brand name',`${prefix}.name`,brand.name)}
@@ -306,13 +306,17 @@ function brandEditor() {
         <div class="field-row">${colorField('Primary color',`${prefix}.primary`,brand.primary || '#144f9f')}${colorField('Accent color',`${prefix}.accent`,brand.accent || '#f3b74f')}</div>
         <div class="divider"></div>
         <div class="subheading"><h3>Closing screen</h3><div class="closing-preview-actions"><button class="btn btn-ghost btn-small" data-action="preview-ending">${icon('image')}Preview ending</button>${brand.includeDisclaimerPage?`<button class="btn btn-ghost btn-small" data-action="preview-disclaimer">${icon('image')}Preview disclaimer</button>`:''}</div></div>
+        <section class="disclaimer-config" aria-label="Disclaimer pages for ${esc(brand.name)}">
+          <div><h3>Disclaimer pages for this company</h3><p>The small disclaimer always appears on the last slide.</p></div>
+          <div class="disclaimer-choice">${toggle(`${prefix}.includeDisclaimerPage`,!!brand.includeDisclaimerPage,'Add full disclaimer as the second-last slide','data-rebuild="true"')}<strong class="disclaimer-choice-state">${brand.includeDisclaimerPage?'Small + full disclaimer':'Small disclaimer only'}</strong></div>
+        </section>
         ${field('Ending design',`${prefix}.endingStyle`,brand.endingStyle,{select:[...(brand.layout==='insights'?[{value:'follow',label:'Comic follow card'}]:[]),{value:'combined',label:'Contact details + disclaimer'},{value:'contact',label:'Compact contact + disclaimer'}]})}
         ${field('Closing page duration',`${prefix}.endingDuration`,brand.endingDuration || 10,{type:'number',number:true,min:5,max:180,step:1,hint:'Seconds for the company ending and, when enabled, its separate disclaimer page.'})}
         <div class="field-row">${field('Website',`${prefix}.website`,brand.website,{placeholder:'yourwebsite.com'})}${field('Phone',`${prefix}.phone`,brand.phone,{type:'tel',placeholder:'+91 …'})}</div>
         ${field('Email',`${prefix}.email`,brand.email,{type:'email',optional:true,placeholder:'hello@yourbrand.com'})}
         ${field('Office address',`${prefix}.address`,brand.address,{textarea:true,rows:2,optional:true})}
         ${field('Small disclaimer on ending',`${prefix}.smallDisclaimer`,brand.smallDisclaimer || 'Stock market investments are subject to market risks. Information is for educational purposes only and is not investment advice.',{textarea:true,rows:3,emoji:true,hint:'Shown on the company ending for every video, whether or not a full disclaimer page is added.'})}
-        ${field('Full-page disclaimer',`${prefix}.disclaimer`,brand.disclaimer,{textarea:true,rows:6,emoji:true,hint:'Shown on the separate full-screen page only when Full disclaimer page is on.'})}
+        ${field('Full-page disclaimer',`${prefix}.disclaimer`,brand.disclaimer,{textarea:true,rows:6,emoji:true,hint:'Shown on the second-last slide when the option above is on. Otherwise this text is saved for later.'})}
         ${brand.ending_text !== undefined || brand.layout==='insights' ? field('Closing message',`${prefix}.ending_text`,brand.ending_text || '',{textarea:true,rows:3,emoji:true,optional:true}) : ''}
         ${brand.footer_note !== undefined ? field('Footer note',`${prefix}.footer_note`,brand.footer_note || '',{textarea:true,rows:2,optional:true}) : ''}
         ${field('Social / follow message',`${prefix}.socialText`,brand.socialText || '',{optional:true,placeholder:'Subscribe for your daily market update'})}
@@ -700,7 +704,11 @@ document.querySelector('#app').addEventListener('change',async event=>{
     if(target.dataset.paragraphStyle)applyParagraphStyle(target);
     if(target.dataset.inlineValueKind)setInlineValue(target.dataset.inlineValueKind,target.value,document.getElementById(target.dataset.field));
     if (target.dataset.path && (target.type==='checkbox'||target.tagName==='SELECT')) changedInput(target);
-    if(target.dataset.path?.endsWith('.includeDisclaimerPage'))state.previewSection=target.checked?'disclaimer':'ending';
+    if(target.dataset.path?.endsWith('.includeDisclaimerPage')){
+      state.previewSection=target.checked?'disclaimer':'ending';
+      state.previewUrl='';
+      queuePreview(0);
+    }
     if (target.dataset.rebuild) render();
     if (target.id==='preview-brand') {
       const showingIntro=state.previewSection==='intro';
