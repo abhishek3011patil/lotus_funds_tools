@@ -15,6 +15,8 @@ Open **Daily content**. Set the **Edition name** and **Publishing date**. Expand
 
 Use the slide tabs to edit the analysis, market trends, NIFTY/Sensex/Bank Nifty table, and two stock news pages. Change each **Slide headline** and **Slide content** as needed. The emoji button inserts an emoji at the cursor. On the market table page, edit the cells or use **Add a row** and the row delete buttons. **Include slide** lets you leave a slide out of the next export. **Minimum duration** sets the slide length when narration is off or **Match slides to voice** is off. With voice matching on, narrated slides end shortly after their speech finishes.
 
+Decorative right arrows at the start of older heading lines are removed when the project opens and do not appear or get spoken in exports. Arrows used inside a sentence remain available.
+
 The same shared content is used for each selected company. **Lotus Insights** can keep its separate script; choose it from **Content script**, or turn on **Use shared daily content** under that company in **Brands & endings**.
 
 To format a paragraph like in Word, highlight any words in **Slide content** (or place the cursor on that line), then use **Style selected text**. Choose **Heading 1**, **Heading 2**, or **Normal text**. The style applies to the whole selected paragraph; select several lines to style them together. **Original design** restores the slide's automatic formatting. Check the preview before export, especially after making long lines into headings. Styling does not change the spoken words.

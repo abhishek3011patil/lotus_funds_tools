@@ -60,7 +60,8 @@ def require_voice(voice, windows_voices=None):
 def spoken_text(section):
     if section.get('narration', '').strip():
         return section['narration'].strip()
-    text = section.get('title', '') + '. ' + section.get('body', '')
+    body = re.sub(r'(?m)^\s*→\s*', '', section.get('body', ''))
+    text = section.get('title', '') + '. ' + body
     if section.get('rows'):
         for row in section['rows']:
             text += f"\n{row.get('metric', '')}. Nifty {row.get('nifty', '')}. Sensex {row.get('sensex', '')}. Bank Nifty {row.get('bankNifty', '')}."

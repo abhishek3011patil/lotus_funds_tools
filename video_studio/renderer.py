@@ -130,9 +130,14 @@ def paragraphs(text, line_styles=None, inline_formats=None):
             lines.append('<div class="gap"></div>')
         else:
             header = line.startswith('#') or (len(line) < 90 and line.upper() == line and any(c.isalpha() for c in line))
-            without_hash=line.lstrip('#')
-            leading=len(line)-len(without_hash)+len(without_hash)-len(without_hash.lstrip())
-            display=without_hash.strip()
+            decorative_arrow=re.match(r'^[#\s]*→\s*',line)
+            if decorative_arrow:
+                leading=decorative_arrow.end()
+                display=line[leading:].strip()
+            else:
+                without_hash=line.lstrip('#')
+                leading=len(line)-len(without_hash)+len(without_hash)-len(without_hash.lstrip())
+                display=without_hash.strip()
             classes = {'normal':'normal','heading1':'heading-one','heading2':'heading-two'}.get(selected, 'strong' if header else '')
             tag='li' if list_kind else 'div'
             lines.append(f'<{tag} class="line {classes}">{styled_text(display,offset+utf16_length(line[:leading]),inline_formats)}</{tag}>')

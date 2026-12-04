@@ -60,14 +60,33 @@ async function api(path, options = {}) {
   return data;
 }
 
+function removeDecorativeHeadingArrows(section) {
+  const original = section.body || '';
+  const removed = [];
+  const pattern = /(^|\n)[ \t]*→[ \t]*/g;
+  let match;
+  while ((match = pattern.exec(original))) {
+    removed.push({start:match.index + match[1].length,end:pattern.lastIndex});
+  }
+  if (!removed.length) return;
+  let cursor = 0;
+  section.body = removed.map(part => {
+    const kept = original.slice(cursor,part.start);
+    cursor = part.end;
+    return kept;
+  }).join('') + original.slice(cursor);
+  const newOffset = position => position - removed.reduce((total,part) => total + Math.max(0,Math.min(position,part.end)-part.start),0);
+  section.inlineFormats = (section.inlineFormats || []).map(mark => ({...mark,start:newOffset(mark.start),end:newOffset(mark.end)})).filter(mark => mark.end > mark.start);
+}
+
 function normalizeProject(project) {
   if (!project || !Array.isArray(project.sections) || !Array.isArray(project.brands)) throw new Error('This file is not a Tarkash project. It needs content sections and a brand library.');
   project.settings ||= {};
   project.intro ??= 'Early Morning Insightful Analysis';
   project.settings.voiceEngine = engineForVoice(project.settings.voice);
   project.settings.syncVoiceToSlides ??= true;
-  project.sections.forEach(section => { section.body ??= ''; section.narration ??= ''; section.enabled ??= true; section.duration ??= 8; });
-  (project.insightsSections || []).forEach(section => { section.body ??= ''; section.narration ??= ''; section.enabled ??= true; section.duration ??= 8; });
+  project.sections.forEach(section => { section.body ??= ''; section.narration ??= ''; section.enabled ??= true; section.duration ??= 8; removeDecorativeHeadingArrows(section); });
+  (project.insightsSections || []).forEach(section => { section.body ??= ''; section.narration ??= ''; section.enabled ??= true; section.duration ??= 8; removeDecorativeHeadingArrows(section); });
   project.brands.forEach(brand => { brand.enabled ??= true; brand.endingStyle ||= 'combined'; if(brand.endingStyle==='disclaimer'){brand.endingStyle='contact';brand.includeDisclaimerPage ??= true;} brand.includeDisclaimerPage ??= false; delete brand.voice; });
   return project;
 }
